@@ -60,6 +60,19 @@ def pop(stack):
 	return 0 if not stack else stack.pop()
 
 
+def zero_divisor_result(dividend, operator):
+	while True:
+		print("What should {0} {1} 0 be? ".format(dividend, operator), end="")
+		sys.stdout.flush()
+		answer = sys.stdin.readline()
+		if not answer:
+			sys.exit("Division by zero needs an integer result on stdin.")
+		try:
+			return int(answer)
+		except ValueError:
+			print("Please enter an integer.")
+
+
 def run_code():
 	global the_field
 	global stack
@@ -71,8 +84,8 @@ def run_code():
 	ops = {"+": lambda x1, x2: stack.append(x1 + x2),
 			"-": lambda x1, x2: stack.append(x2 - x1),
 			"*": lambda x1, x2: stack.append(x1 * x2),
-			"/": lambda x1, x2: stack.append(int(floor(float(x2)/float(x1)))),
-			"%": lambda x1, x2: stack.append(x2 % x1),
+			"/": lambda x1, x2: stack.append(int(floor(float(x2)/float(x1))) if x1 else zero_divisor_result(x2, "/")),
+			"%": lambda x1, x2: stack.append(x2 % x1 if x1 else zero_divisor_result(x2, "%")),
 			"`": lambda x1, x2: stack.append(1) if x2 > x1 else stack.append(0),
 			"\\": lambda x1, x2: stack.extend([x1, x2]),
 			"g": lambda x1, x2: stack.append(ord(the_field.get_char(x2, x1)))}
